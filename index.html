@@ -45206,6 +45206,24 @@ window.ContentWall = ContentWall;
   // 點兩下不要放大網頁
   document.addEventListener('touchend', (e) => { if (!isNative(e.target) && e.cancelable && now() - (T._lt || 0) < 300) e.preventDefault(); T._lt = now(); }, { passive: false });
 
+  // ---------- 檢查用：網址加 ?touchlog，左上角列出最近的觸碰（給實機回報用） ----------
+  if (/[?&]touchlog\b/.test(location.search)) {
+    const box = document.createElement('div'); box.id = 'tbLog';
+    box.style.cssText = 'position:fixed;left:8px;top:8px;z-index:2147483000;background:rgba(0,0,0,.78);color:#fff;font:11px/1.4 monospace;padding:6px 8px;border-radius:6px;max-width:62vw;pointer-events:none;white-space:pre';
+    const L = [];
+    const tag = (el) => !el ? '-' : (el.id ? '#' + el.id : (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : el.tagName.toLowerCase()));
+    const log = (s) => { L.push(new Date().toTimeString().slice(3, 8) + ' ' + s); while (L.length > 14) L.shift(); box.textContent = L.join('\n'); };
+    const add = () => document.body.appendChild(box);
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+    let mv = 0;
+    ['pointerdown', 'pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => log(t.replace('pointer', 'p-') + ' ' + e.pointerType + ' ' + tag(e.target) + ' ta=' + getComputedStyle(e.target).touchAction + (t === 'pointerdown' ? '' : ' 移動' + mv)), true));
+    window.addEventListener('pointerdown', () => { mv = 0; }, true);
+    window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') mv++; }, true);
+    ['touchstart', 'touchcancel'].forEach(t => document.addEventListener(t, e => log(t + ' ' + tag(e.target) + ' 擋=' + e.defaultPrevented), true));
+    window.addEventListener('mousedown', e => { if (e.__tb) log('轉成 mousedown ' + tag(e.target)); }, true);
+    window.addEventListener('mouseup', e => { if (e.__tb) log('轉成 mouseup，模式=' + (one ? one.mode : '結束')); }, true);
+  }
+
   // ---------- 右下角觸控按鈕列 ----------
   function key(k, o) {
     const t = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : document.body;
