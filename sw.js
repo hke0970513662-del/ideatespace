@@ -1,6 +1,6 @@
 // IdeateSpace 網頁版的離線快取：打開過一次之後，沒有網路也能開。
 // 每次更新網頁版，build-web.js 會換掉下面的版本字串，舊的快取自動清掉。
-const VER = 'ideate-6d0dbe83d4';
+const VER = 'ideate-ce437e02a9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VER).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
